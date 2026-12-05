@@ -4,6 +4,7 @@ defmodule SashiteEpinTest do
   alias Sashite.Epin.Identifier
 
   doctest SashiteEpin
+  doctest Sashite.Epin
 
   # ===========================================================================
   # Delegation Tests
@@ -12,7 +13,7 @@ defmodule SashiteEpinTest do
   describe "parse/1 delegation" do
     test "delegates to Sashite.Epin.parse/1" do
       assert {:ok, epin} = SashiteEpin.parse("K^'")
-      assert epin.pin.abbr == :K
+      assert epin.pin.name == :K
       assert epin.pin.terminal == true
       assert Identifier.derived?(epin)
     end
@@ -27,7 +28,7 @@ defmodule SashiteEpinTest do
   describe "parse!/1 delegation" do
     test "delegates to Sashite.Epin.parse!/1" do
       epin = SashiteEpin.parse!("K^'")
-      assert epin.pin.abbr == :K
+      assert epin.pin.name == :K
       assert epin.pin.terminal == true
       assert Identifier.derived?(epin)
     end

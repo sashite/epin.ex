@@ -10,10 +10,10 @@ defmodule Sashite.Epin.Parser do
   ## Examples
 
       iex> Sashite.Epin.Parser.parse("K")
-      {:ok, %{pin: %{abbr: :K, side: :first, state: :normal, terminal: false}, derived: false}}
+      {:ok, %{pin: %Sashite.Pin.Identifier{name: :K, side: :first, state: :normal, terminal: false}, derived: false}}
 
       iex> Sashite.Epin.Parser.parse("K^'")
-      {:ok, %{pin: %{abbr: :K, side: :first, state: :normal, terminal: true}, derived: true}}
+      {:ok, %{pin: %Sashite.Pin.Identifier{name: :K, side: :first, state: :normal, terminal: true}, derived: true}}
 
       iex> Sashite.Epin.Parser.parse("K''")
       {:error, :invalid_derivation_marker}
@@ -24,11 +24,12 @@ defmodule Sashite.Epin.Parser do
   @see https://sashite.dev/specs/epin/1.0.0/
   """
 
-  alias Sashite.Epin.Constants
-  alias Sashite.Pin.Parser, as: PinParser
-
   # Byte value of the derivation marker (apostrophe, 0x27).
   @apostrophe ?'
+
+  # The longest EPIN token: a state modifier, a letter, a terminal marker
+  # and a derivation marker ("+K^'").
+  @max_string_length 4
 
   @doc """
   Parses an EPIN string into its components.
@@ -39,7 +40,7 @@ defmodule Sashite.Epin.Parser do
 
   ## Returns
 
-  - `{:ok, map}` with `:pin` (PIN components map) and `:derived` keys
+  - `{:ok, map}` with `:pin` (a `Sashite.Pin.Identifier`) and `:derived` keys
   - `{:error, reason}` if the input is not a valid EPIN string
 
   ## Error reasons
@@ -52,10 +53,10 @@ defmodule Sashite.Epin.Parser do
   ## Examples
 
       iex> Sashite.Epin.Parser.parse("K")
-      {:ok, %{pin: %{abbr: :K, side: :first, state: :normal, terminal: false}, derived: false}}
+      {:ok, %{pin: %Sashite.Pin.Identifier{name: :K, side: :first, state: :normal, terminal: false}, derived: false}}
 
       iex> Sashite.Epin.Parser.parse("+R'")
-      {:ok, %{pin: %{abbr: :R, side: :first, state: :enhanced, terminal: false}, derived: true}}
+      {:ok, %{pin: %Sashite.Pin.Identifier{name: :R, side: :first, state: :enhanced, terminal: false}, derived: true}}
 
       iex> Sashite.Epin.Parser.parse("")
       {:error, :empty_input}
@@ -77,7 +78,7 @@ defmodule Sashite.Epin.Parser do
       len == 0 ->
         {:error, :empty_input}
 
-      len > Constants.max_string_length() ->
+      len > @max_string_length ->
         {:error, :invalid_pin}
 
       :binary.at(input, len - 1) == @apostrophe ->
@@ -150,10 +151,10 @@ defmodule Sashite.Epin.Parser do
     end
   end
 
-  # Delegates to PIN parser and wraps the result.
+  # Delegates to the PIN parser and wraps the result.
   defp parse_pin(pin_string, derived) do
-    case PinParser.parse(pin_string) do
-      {:ok, pin_components} -> {:ok, %{pin: pin_components, derived: derived}}
+    case Sashite.Pin.parse(pin_string) do
+      {:ok, pin} -> {:ok, %{pin: pin, derived: derived}}
       {:error, _reason} -> {:error, :invalid_pin}
     end
   end

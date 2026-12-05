@@ -20,7 +20,7 @@ Add to your `mix.exs`:
 ```elixir
 def deps do
   [
-    {:sashite_epin, "~> 1.2"}
+    {:sashite_epin, "~> 2.0"}
   ]
 end
 ```
@@ -28,7 +28,7 @@ end
 ## Dependencies
 
 ```elixir
-{:sashite_pin, "~> 3.1"}  # Piece Identifier Notation
+{:sashite_pin, "~> 4.0"}  # Piece Identifier Notation
 ```
 
 ## Usage
@@ -43,7 +43,7 @@ Convert an EPIN string into an `Identifier` struct.
 Sashite.Epin.Identifier.to_string(epin)  # => "K^'"
 
 # Access PIN attributes through the component
-epin.pin.abbr      # => :K
+epin.pin.name      # => :K
 epin.pin.side      # => :first
 epin.pin.state     # => :normal
 epin.pin.terminal  # => true
@@ -104,7 +104,7 @@ Sashite.Epin.valid?("K'^")       # => false
 {:ok, epin} = Sashite.Epin.parse("+R^'")
 
 # Get PIN component
-epin.pin  # => %Sashite.Pin.Identifier{abbr: :R, side: :first, state: :enhanced, terminal: true}
+epin.pin  # => %Sashite.Pin.Identifier{name: :R, side: :first, state: :enhanced, terminal: true}
 Sashite.Pin.Identifier.to_string(epin.pin)  # => "+R^"
 
 # Check derivation
@@ -141,9 +141,9 @@ alias Sashite.Pin.Identifier, as: PinId
 
 {:ok, epin} = Sashite.Epin.parse("K^'")
 
-# Change abbr
+# Change name
 epin
-|> Identifier.with_pin(PinId.with_abbr(epin.pin, :Q))
+|> Identifier.with_pin(PinId.with_name(epin.pin, :Q))
 |> Identifier.to_string()  # => "Q^'"
 
 # Change state
@@ -173,7 +173,7 @@ alias Sashite.Pin.Identifier, as: PinId
 {:ok, epin} = Sashite.Epin.parse("+P^'")
 
 # PIN queries
-epin.pin.abbr                   # => :P
+epin.pin.name                   # => :P
 epin.pin.side                   # => :first
 epin.pin.state                  # => :enhanced
 epin.pin.terminal               # => true
@@ -186,7 +186,7 @@ Identifier.native?(epin)   # => false
 
 # Compare EPINs
 {:ok, other} = Sashite.Epin.parse("+P^")
-PinId.same_abbr?(epin.pin, other.pin)    # => true
+PinId.same_name?(epin.pin, other.pin)    # => true
 PinId.same_state?(epin.pin, other.pin)   # => true
 Identifier.same_derived?(epin, other)    # => false
 ```

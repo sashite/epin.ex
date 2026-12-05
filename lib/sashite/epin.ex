@@ -9,13 +9,13 @@ defmodule Sashite.Epin do
 
       <pin>[']
 
-  - **PIN**: Any valid PIN token (abbr, side, state, terminal)
+  - **PIN**: Any valid PIN token (name, side, state, terminal)
   - **Derivation marker**: `'` (derived) or absent (native)
 
   ## Examples
 
       iex> {:ok, epin} = Sashite.Epin.parse("K^'")
-      iex> epin.pin.abbr
+      iex> epin.pin.name
       :K
       iex> epin.pin.terminal
       true
@@ -53,7 +53,7 @@ defmodule Sashite.Epin do
   ## Examples
 
       iex> {:ok, epin} = Sashite.Epin.parse("K")
-      iex> epin.pin.abbr
+      iex> epin.pin.name
       :K
       iex> Sashite.Epin.Identifier.native?(epin)
       true
@@ -72,21 +72,8 @@ defmodule Sashite.Epin do
   """
   @spec parse(String.t()) :: {:ok, Identifier.t()} | {:error, atom()}
   def parse(string) do
-    case Parser.parse(string) do
-      {:ok, components} ->
-        pin =
-          Sashite.Pin.fetch!(
-            components.pin.abbr,
-            components.pin.side,
-            components.pin.state,
-            components.pin.terminal
-          )
-
-        identifier = Identifier.new(pin, derived: components.derived)
-        {:ok, identifier}
-
-      {:error, reason} ->
-        {:error, reason}
+    with {:ok, %{pin: pin, derived: derived}} <- Parser.parse(string) do
+      {:ok, %Identifier{pin: pin, derived: derived}}
     end
   end
 

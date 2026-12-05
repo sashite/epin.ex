@@ -504,7 +504,7 @@ defmodule Sashite.Epin.IdentifierTest do
       pin = Sashite.Pin.parse!("+K^")
       epin = Identifier.new(pin, derived: true)
 
-      assert %Identifier{pin: %{abbr: :K, state: :enhanced}, derived: true} = epin
+      assert %Identifier{pin: %{name: :K, state: :enhanced}, derived: true} = epin
     end
   end
 end

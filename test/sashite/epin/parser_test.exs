@@ -13,7 +13,7 @@ defmodule Sashite.Epin.ParserTest do
   describe "parse/1 with native EPIN (no derivation marker)" do
     test "parses simple PIN 'K'" do
       assert {:ok, result} = Parser.parse("K")
-      assert result.pin.abbr == :K
+      assert result.pin.name == :K
       assert result.pin.side == :first
       assert result.pin.state == :normal
       assert result.pin.terminal == false
@@ -22,21 +22,21 @@ defmodule Sashite.Epin.ParserTest do
 
     test "parses lowercase PIN 'k'" do
       assert {:ok, result} = Parser.parse("k")
-      assert result.pin.abbr == :K
+      assert result.pin.name == :K
       assert result.pin.side == :second
       assert result.derived == false
     end
 
     test "parses enhanced PIN '+R'" do
       assert {:ok, result} = Parser.parse("+R")
-      assert result.pin.abbr == :R
+      assert result.pin.name == :R
       assert result.pin.state == :enhanced
       assert result.derived == false
     end
 
     test "parses diminished PIN '-p'" do
       assert {:ok, result} = Parser.parse("-p")
-      assert result.pin.abbr == :P
+      assert result.pin.name == :P
       assert result.pin.side == :second
       assert result.pin.state == :diminished
       assert result.derived == false
@@ -44,14 +44,14 @@ defmodule Sashite.Epin.ParserTest do
 
     test "parses terminal PIN 'K^'" do
       assert {:ok, result} = Parser.parse("K^")
-      assert result.pin.abbr == :K
+      assert result.pin.name == :K
       assert result.pin.terminal == true
       assert result.derived == false
     end
 
     test "parses PIN with all modifiers '+K^'" do
       assert {:ok, result} = Parser.parse("+K^")
-      assert result.pin.abbr == :K
+      assert result.pin.name == :K
       assert result.pin.state == :enhanced
       assert result.pin.terminal == true
       assert result.derived == false
@@ -65,35 +65,35 @@ defmodule Sashite.Epin.ParserTest do
   describe "parse/1 with derived EPIN (with derivation marker)" do
     test "parses derived PIN \"K'\"" do
       assert {:ok, result} = Parser.parse("K'")
-      assert result.pin.abbr == :K
+      assert result.pin.name == :K
       assert result.pin.side == :first
       assert result.derived == true
     end
 
     test "parses derived lowercase PIN \"k'\"" do
       assert {:ok, result} = Parser.parse("k'")
-      assert result.pin.abbr == :K
+      assert result.pin.name == :K
       assert result.pin.side == :second
       assert result.derived == true
     end
 
     test "parses derived enhanced PIN \"+R'\"" do
       assert {:ok, result} = Parser.parse("+R'")
-      assert result.pin.abbr == :R
+      assert result.pin.name == :R
       assert result.pin.state == :enhanced
       assert result.derived == true
     end
 
     test "parses derived terminal PIN \"K^'\"" do
       assert {:ok, result} = Parser.parse("K^'")
-      assert result.pin.abbr == :K
+      assert result.pin.name == :K
       assert result.pin.terminal == true
       assert result.derived == true
     end
 
     test "parses derived PIN with all modifiers \"+K^'\"" do
       assert {:ok, result} = Parser.parse("+K^'")
-      assert result.pin.abbr == :K
+      assert result.pin.name == :K
       assert result.pin.state == :enhanced
       assert result.pin.terminal == true
       assert result.derived == true
@@ -109,7 +109,7 @@ defmodule Sashite.Epin.ParserTest do
       for letter <- ?A..?Z do
         char = <<letter>>
         assert {:ok, result} = Parser.parse(char)
-        assert result.pin.abbr == String.to_atom(char)
+        assert result.pin.name == String.to_atom(char)
         assert result.pin.side == :first
       end
     end
@@ -118,7 +118,7 @@ defmodule Sashite.Epin.ParserTest do
       for letter <- ?a..?z do
         char = <<letter>>
         assert {:ok, result} = Parser.parse(char)
-        assert result.pin.abbr == String.to_atom(String.upcase(char))
+        assert result.pin.name == String.to_atom(String.upcase(char))
         assert result.pin.side == :second
       end
     end
@@ -127,7 +127,7 @@ defmodule Sashite.Epin.ParserTest do
       for letter <- ?A..?Z do
         input = <<letter>> <> "'"
         assert {:ok, result} = Parser.parse(input)
-        assert result.pin.abbr == String.to_atom(<<letter>>)
+        assert result.pin.name == String.to_atom(<<letter>>)
         assert result.derived == true
       end
     end
@@ -242,7 +242,7 @@ defmodule Sashite.Epin.ParserTest do
   describe "parse/1 error cases - bounded input" do
     test "accepts input at maximum length (4 bytes)" do
       assert {:ok, result} = Parser.parse("+K^'")
-      assert result.pin.abbr == :K
+      assert result.pin.name == :K
       assert result.pin.state == :enhanced
       assert result.pin.terminal == true
       assert result.derived == true
@@ -386,7 +386,7 @@ defmodule Sashite.Epin.ParserTest do
 
         pin =
           Sashite.Pin.fetch!(
-            components.pin.abbr,
+            components.pin.name,
             components.pin.side,
             components.pin.state,
             components.pin.terminal
@@ -405,7 +405,7 @@ defmodule Sashite.Epin.ParserTest do
 
         pin =
           Sashite.Pin.fetch!(
-            components.pin.abbr,
+            components.pin.name,
             components.pin.side,
             components.pin.state,
             components.pin.terminal

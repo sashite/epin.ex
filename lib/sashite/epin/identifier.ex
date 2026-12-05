@@ -3,7 +3,7 @@ defmodule Sashite.Epin.Identifier do
   Represents a parsed EPIN (Extended Piece Identifier Notation) identifier.
 
   An Identifier combines a PIN component with a derivation status:
-  - PIN: encodes abbr, side, state, and terminal status
+  - PIN: encodes name, side, state, and terminal status
   - Derived: indicates whether the piece uses native or derived style
 
   ## Examples
@@ -152,8 +152,8 @@ defmodule Sashite.Epin.Identifier do
   """
   @spec to_string(t()) :: String.t()
 
-  for abbr <- ~w(A B C D E F G H I J K L M N O P Q R S T U V W X Y Z)a do
-    upper = Atom.to_string(abbr)
+  for name <- ~w(A B C D E F G H I J K L M N O P Q R S T U V W X Y Z)a do
+    upper = Atom.to_string(name)
     lower = String.downcase(upper)
 
     for {state, prefix} <- [normal: "", enhanced: "+", diminished: "-"],
@@ -164,7 +164,7 @@ defmodule Sashite.Epin.Identifier do
 
       def to_string(%__MODULE__{
             pin: %PinIdentifier{
-              abbr: unquote(abbr),
+              name: unquote(name),
               side: :first,
               state: unquote(state),
               terminal: unquote(terminal)
@@ -175,7 +175,7 @@ defmodule Sashite.Epin.Identifier do
 
       def to_string(%__MODULE__{
             pin: %PinIdentifier{
-              abbr: unquote(abbr),
+              name: unquote(name),
               side: :second,
               state: unquote(state),
               terminal: unquote(terminal)
